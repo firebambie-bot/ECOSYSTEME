@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
 on:
   push:
-    branches: [main]
+    # The second branch is temporary, until the github-pages environment accepts main.
+    branches: [main, claude/project-thread-0ag9n7]
   workflow_dispatch:
 permissions:
   contents: read
