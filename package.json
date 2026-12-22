@@ -1,0 +1,22 @@
+{
+  "name": "ecosysteme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A deterministic ecosystem simulator where evolution emerges from natural selection.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "trials": "node scripts/trials.ts",
+    "evolution": "node scripts/evolution.ts",
+    "bench": "node scripts/bench.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
