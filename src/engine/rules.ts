@@ -29,6 +29,10 @@ export const RULES = {
   visionUnit: 100,
   /** Fraction of top speed used when nothing is urgent. */
   cruise: 0.5,
+  /** Closer than this, creatures that feed step away from each other... */
+  elbowRoom: 16,
+  /** ...at this fraction of their top speed. */
+  shuffle: 0.25,
   /** Each creature looks around once every this many ticks. */
   senseEvery: 5,
 

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Écosystème</title>
+  <meta name="description" content="A tiny world under the microscope. Creatures are born, eat, mutate and die, and evolution emerges on its own.">
+  <meta name="theme-color" content="#f6f4ea">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='15' cy='16' rx='12' ry='9' fill='%2387b86d' stroke='%2320222e' stroke-width='2.5'/%3E%3Ccircle cx='21' cy='12' r='3' fill='%23fff' stroke='%2320222e' stroke-width='1.5'/%3E%3Ccircle cx='21' cy='20' r='3' fill='%23fff' stroke='%2320222e' stroke-width='1.5'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="world" tabindex="0" data-i18n-label="worldLabel"></canvas>
+  <div id="lens" aria-hidden="true"></div>
+
+  <header id="label" class="card">
+    <h1>Écosystème</h1>
+    <dl id="census">
+      <div class="herbivores"><dt data-i18n="herbivores"></dt><dd id="herbivores">–</dd></div>
+      <div class="carnivores"><dt data-i18n="carnivores"></dt><dd id="carnivores">–</dd></div>
+      <div><dt data-i18n="elapsed"></dt><dd id="elapsed">–</dd></div>
+    </dl>
+    <nav>
+      <button id="open-charts" type="button" aria-expanded="false" aria-controls="charts" data-i18n="charts"></button>
+      <button id="open-world" type="button" aria-expanded="false" aria-controls="world-panel" data-i18n="newWorld"></button>
+      <button id="open-share" type="button" aria-expanded="false" aria-controls="share-panel" data-i18n="share"></button>
+      <button id="language" type="button"></button>
+    </nav>
+  </header>
+
+  <aside id="charts" class="card panel left" hidden>
+    <div class="head"><h2 data-i18n="charts"></h2><button type="button" class="close" data-i18n-label="close">×</button></div>
+    <div id="plots"></div>
+    <button id="export-csv" type="button" class="quiet" data-i18n="exportCsv"></button>
+  </aside>
+
+  <aside id="world-panel" class="card panel left" hidden>
+    <div class="head"><h2 data-i18n="newWorld"></h2><button type="button" class="close" data-i18n-label="close">×</button></div>
+    <form id="world-form">
+      <label><span data-i18n="seed"></span>
+        <span class="pair"><input name="seed" inputmode="numeric" pattern="[0-9]{1,10}" required autocomplete="off"><button id="dice" type="button" data-i18n="random"></button></span></label>
+      <label><span data-i18n="fertility"></span><input name="fertility" type="range" min="0.6" max="1.6" step="0.1"><output></output></label>
+      <label><span data-i18n="mutation"></span><input name="mutation" type="range" min="0" max="3" step="0.25"><output></output></label>
+      <label><span data-i18n="herbivores"></span><input name="herbivores" type="range" min="50" max="1000" step="50"><output></output></label>
+      <label><span data-i18n="carnivores"></span><input name="carnivores" type="range" min="0" max="150" step="5"><output></output></label>
+      <button type="submit" class="main" data-i18n="create"></button>
+    </form>
+    <p class="note" data-i18n="openFileNote"></p>
+    <label class="file"><span data-i18n="openFile"></span><input id="file" type="file" accept=".ecosysteme"></label>
+  </aside>
+
+  <aside id="share-panel" class="card panel left" hidden>
+    <div class="head"><h2 data-i18n="share"></h2><button type="button" class="close" data-i18n-label="close">×</button></div>
+    <p data-i18n="shareNote"></p>
+    <input id="link" readonly data-i18n-label="link">
+    <button id="copy" type="button" class="main" data-i18n="copy"></button>
+    <p id="replay-note" class="note"></p>
+    <button id="save" type="button" class="quiet" data-i18n="saveFile"></button>
+    <p class="note" data-i18n="fileNote"></p>
+  </aside>
+
+  <aside id="species-panel" class="card panel left" hidden>
+    <div class="head"><h2 data-i18n="species"></h2><button type="button" class="close" data-i18n-label="close">×</button></div>
+    <canvas id="species-portrait" class="portrait"></canvas>
+    <p id="species-name" class="name"></p>
+    <form id="species-form"></form>
+    <p class="note" data-i18n="placeSpecies"></p>
+  </aside>
+
+  <aside id="specimen" class="card panel right" hidden>
+    <div class="head"><p id="specimen-name" class="name"></p><button type="button" class="close" data-i18n-label="close">×</button></div>
+    <canvas id="specimen-portrait" class="portrait"></canvas>
+    <p id="specimen-state"></p>
+    <div class="energy"><span data-i18n="energy"></span><span id="energy" class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" data-i18n-label="energy"><i></i></span></div>
+    <dl id="genes"></dl>
+    <p class="note" data-i18n="meanNote"></p>
+    <button id="follow" type="button" class="quiet" aria-pressed="false" data-i18n="follow"></button>
+    <h3 data-i18n="ancestors"></h3>
+    <p id="ancestry"></p>
+    <canvas id="ancestors-portrait" class="portrait row"></canvas>
+    <ol id="ancestor-labels"></ol>
+  </aside>
+
+  <div id="dock" class="card" role="toolbar" data-i18n-label="controls">
+    <button id="play" type="button"></button>
+    <div id="speeds" role="group" data-i18n-label="speed"></div>
+    <span class="rule"></span>
+    <button id="tool-food" type="button" aria-pressed="false" data-i18n="food"></button>
+    <button id="tool-drought" type="button" data-i18n="drought"></button>
+    <button id="tool-species" type="button" aria-pressed="false" data-i18n="species"></button>
+    <span class="rule"></span>
+    <button id="zoom-out" type="button" data-i18n-label="zoomOut">−</button>
+    <button id="zoom-in" type="button" data-i18n-label="zoomIn">+</button>
+  </div>
+
+  <div id="message" class="card" role="status" hidden></div>
+  <div id="replay" class="card" hidden>
+    <p id="replay-text"></p>
+    <progress id="replay-bar" max="1" value="0"></progress>
+    <button id="replay-cancel" type="button" class="quiet" data-i18n="cancelReplay"></button>
+  </div>
+  <pre id="perf" class="card" hidden></pre>
+  <script type="module" src="/src/ui/app.ts"></script>
+</body>
+</html>

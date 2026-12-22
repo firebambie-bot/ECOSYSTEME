@@ -2,18 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { GENE_COUNT, MAX_CREATURES, WORLD_SIZE, World, measure } from '../src/engine/index.ts';
-import type { TimedAction } from '../src/engine/index.ts';
 import { meatYield, plantYield } from '../src/engine/genes.ts';
 import { Rng } from '../src/engine/rng.ts';
 import { RULES } from '../src/engine/rules.ts';
+import { GOLDEN } from './golden.ts';
 
+const ACTIONS = GOLDEN.actions;
 const CREATURE = { size: 1, speed: 1, vision: 1, diet: 0.1, fecundity: 2, hue: 0.6 };
-const ACTIONS: TimedAction[] = [
-  { tick: 100, action: { type: 'food', x: 500, y: 500, radius: 150 } },
-  { tick: 400, action: { type: 'drought', duration: 20 } },
-  { tick: 900, action: { type: 'species', x: 1500, y: 700, count: 30, genes: CREATURE } },
-];
-
 test('the same seed and actions give exactly the same world', () => {
   const a = new World({ seed: 42 }, ACTIONS).run(3000);
   const b = new World({ seed: 42 }, ACTIONS).run(3000);
@@ -23,7 +18,7 @@ test('the same seed and actions give exactly the same world', () => {
 
 test('a known world keeps its fingerprint', () => {
   // If this changes, old links no longer replay the same world: bump RULES_VERSION.
-  assert.equal(new World({ seed: 42 }, ACTIONS).run(3000).fingerprint(), '4305ca98');
+  assert.equal(new World({ seed: GOLDEN.seed }, GOLDEN.actions).run(GOLDEN.ticks).fingerprint(), GOLDEN.fingerprint);
 });
 
 test('another seed or another action gives another world', () => {

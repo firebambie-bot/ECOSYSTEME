@@ -191,6 +191,7 @@ export class World {
 
     let threat = -1, threatDist2 = sight * sight;
     let prey = -1, preyScore = 0;
+    let pushX = 0, pushY = 0;
     const x0 = gridIndex(px - sight, NEAR_CELL, NEAR_GRID), x1 = gridIndex(px + sight, NEAR_CELL, NEAR_GRID);
     const y0 = gridIndex(py - sight, NEAR_CELL, NEAR_GRID), y1 = gridIndex(py + sight, NEAR_CELL, NEAR_GRID);
     for (let cy = y0; cy <= y1; cy++) {
@@ -200,6 +201,10 @@ export class World {
         const ox = x[j]! - px, oy = y[j]! - py;
         const dist2 = ox * ox + oy * oy;
         if (dist2 > sight * sight) continue;
+        if (dist2 < RULES.elbowRoom * RULES.elbowRoom) {
+          pushX -= ox / (dist2 + 1);
+          pushY -= oy / (dist2 + 1);
+        }
         const h = j * GENE_COUNT;
         const otherSize = genes[h + SIZE]!, otherDiet = genes[h + DIET]!;
         if (otherDiet - diet > RULES.preyDietGap) {
@@ -235,8 +240,10 @@ export class World {
     let bestX = 0, bestY = 0;
     let plantScore = fullness < 1 ? (green * this.plantsAt(px, py)) / 20 : 0;
     if (fullness < 1 && green > 0.05) {
+      // A varying reach, or siblings would all make the same choices and overlap.
+      const reach = sight * this.rng.range(0.6, 1);
       for (let ring = 1; ring <= 3; ring++) {
-        const r = (sight * ring) / 3;
+        const r = (reach * ring) / 3;
         for (let d = 0; d < 8; d++) {
           const lx = LOOK_X[d]! * r, ly = LOOK_Y[d]! * r;
           const score = (green * this.plantsAt(px + lx, py + ly)) / (r + 20);
@@ -256,8 +263,14 @@ export class World {
     } else if (plantScore > 0.01) {
       this.mode[i] = Mode.Graze;
       const here = bestX === 0 && bestY === 0;
-      this.pace[i] = here ? 0 : speed * RULES.cruise;
+      this.pace[i] = speed * RULES.cruise;
       if (!here) this.head(i, bestX, bestY);
+      else if (pushX === 0 && pushY === 0) this.pace[i] = 0;
+      else {
+        // Feeding shoulder to shoulder: shuffle apart while eating.
+        this.pace[i] = speed * RULES.shuffle;
+        this.head(i, pushX, pushY);
+      }
     } else if (!canHunt && meat > 0.05) {
       // A fed hunter rests: it spends less and leaves its prey in peace.
       this.mode[i] = Mode.Rest;
